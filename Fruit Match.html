@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fruit Match</title>
+<meta name="claude:search" content="A simple memory matching game. Tap two cards to find pairs of fruit, using as few moves as possible. Big colorful tiles that work on phones and computers.">
+<style>
+:root{color-scheme:light;--bg:#e6f7ee;--ink:#10362a;--card:#13795b;--face:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d241c;--ink:#e6f7ee;--card:#2f9e7a;--face:#1d4a3a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d241c;--ink:#e6f7ee;--card:#2f9e7a;--face:#1d4a3a}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 ui-rounded,system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:24px 16px}
+h1{margin:0;font-size:2.4rem}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer;background:var(--card);color:#fff}
+#grid button{aspect-ratio:1;font-size:2.2rem}
+#grid button.up{background:var(--face)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#new{padding:12px 24px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Fruit Match</h1>
+<p>Tap two cards. Find all 8 pairs.</p>
+<p id="msg" role="status"></p>
+<div id="grid"></div>
+<button id="new">New game</button>
+</main>
+<script>
+const grid=document.getElementById('grid'),msg=document.getElementById('msg');
+let open,moves,found,timer;
+function start(){
+ clearTimeout(timer);open=[];moves=0;found=0;grid.textContent='';msg.textContent='Moves: 0';
+ const f=['🍎','🍌','🍇','🍓','🍉','🍍','🥝','🍒'],deck=[...f,...f];
+ for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+ deck.forEach((x,i)=>{
+  const b=document.createElement('button');b.setAttribute('aria-label',`Card ${i+1}, hidden`);
+  b.onclick=()=>{
+   if(open.length>1||b.classList.contains('up'))return;
+   b.classList.add('up');b.textContent=x;b.setAttribute('aria-label',`Card ${i+1}, ${x}`);open.push({b,x,i});
+   if(open.length<2)return;
+   moves++;msg.textContent='Moves: '+moves;
+   const [p,q]=open;
+   if(p.x===q.x){open=[];if(++found===8)msg.textContent=`You won in ${moves} moves! 🎉`;}
+   else timer=setTimeout(()=>{for(const c of open){c.b.classList.remove('up');c.b.textContent='';c.b.setAttribute('aria-label',`Card ${c.i+1}, hidden`)}open=[]},800);
+  };
+  grid.append(b);
+ });
+}
+document.getElementById('new').onclick=start;
+start();
+</script>
+</body>
+</html>
